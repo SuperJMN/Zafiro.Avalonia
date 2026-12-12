@@ -1,5 +1,4 @@
-﻿using System.Reactive.Concurrency;
-using Avalonia.Platform.Storage;
+﻿using Avalonia.Platform.Storage;
 using CSharpFunctionalExtensions;
 using Zafiro.DivineBytes;
 using Zafiro.FileSystem.Mutable;
@@ -24,11 +23,11 @@ public class MutableStorageFile : IMutableFile
 
     public bool IsHidden { get; }
 
-    public async Task<Result> SetContents(IByteSource data, IScheduler? scheduler = null, CancellationToken cancellationToken = default)
+    public async Task<Result> SetContents(IByteSource data, CancellationToken cancellationToken = default)
     {
         var stream = await StorageFile.OpenWriteAsync().ConfigureAwait(false);
         await using var stream1 = stream.ConfigureAwait(false);
-        return await data.WriteTo(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return await data.WriteTo(stream, cancellationToken).ConfigureAwait(false);
     }
 
     private Task<Result<IByteSource>> GetData()
@@ -36,7 +35,7 @@ public class MutableStorageFile : IMutableFile
         return Result.Try(async () =>
         {
             var length = await GetLength().ConfigureAwait(false);
-            return ByteSource.FromAsyncStreamFactory(() => StorageFile.OpenReadAsync(), length);
+            return ByteSource.FromAsyncStreamFactory(_ => StorageFile.OpenReadAsync(), length);
         });
     }
 
