@@ -26,7 +26,7 @@ public class StorageSampleViewModel
         var files = OpenFile.Values().Publish().RefCount();
 
         SelectedPaths = files.Select(file => file.Name);
-        SelectedBytes = files.SelectMany(file => file.Bytes);
+        SelectedBytes = files.SelectMany((file, cancellationToken) => file.ReadAll(cancellationToken)).Successes();
     }
 
     public IObservable<byte[]> SelectedBytes { get; set; }
